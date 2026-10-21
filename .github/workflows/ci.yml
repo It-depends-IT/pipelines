@@ -24,6 +24,7 @@ jobs:
           ref: main
           path: fotoshow
           fetch-depth: 1
+          token: ${{ secrets.PAT_TOKEN }}
 
 
       - name: Upload fotoshow workspace
@@ -79,5 +80,4 @@ jobs:
         - name: Push image (only when scan passed)
           run: |
             docker push ${{ steps.img.outputs.ref }}:${{ github.sha }}
-            docker push ${{ steps.img.outputs.ref }}:${{ env.TF_ENV }}-latest
  
