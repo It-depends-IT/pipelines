@@ -50,9 +50,7 @@ jobs:
         with:
           load: true
           push: false
-          tags: |
-            ${{ steps.img.outputs.ref }}:${{ github.sha }}
-            ${{ steps.img.outputs.ref }}:${{ env.TF_ENV }}-latest
+          tags: ${{ env.IMAGE_NAME }}:latest
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -77,5 +75,5 @@ jobs:
         
         - name: Push image (only when scan passed)
           run: |
-            docker push ${{ steps.img.outputs.ref }}:${{ github.sha }}
+            docker push ${{ env.IMAGE_NAME }}:latest
  
