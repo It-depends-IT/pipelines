@@ -17,10 +17,10 @@ jobs:
     steps:
       - name: Checkout pipeline repo
         uses: actions/checkout@v7
-      - name: Checkout it-depends-IT/fotoshow source
+      - name: Checkout ${{ github.repository_owner }}/fotoshow source
         uses: actions/checkout@v7
         with:
-          repository: it-depends-IT/fotoshow
+          repository: ${{ github.repository_owner }}/fotoshow
           ref: main
           path: fotoshow
           fetch-depth: 1
