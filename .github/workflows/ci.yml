@@ -51,6 +51,7 @@ jobs:
           load: true
           push: false
           tags: ${{ env.IMAGE_NAME }}:latest
+          context: ./fotoshow
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
