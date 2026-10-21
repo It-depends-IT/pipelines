@@ -2,15 +2,13 @@ name: Build and Push
 
 on:
   workflow_call:
-    inputs:
-      project_name:
-        description: Project name (eg. fotoshow)
-        required: true
-        type: string
 
 permissions:
   contents: read
   packages: write
+
+env:
+  PROJECT_NAME: ${{ github.event.repository.name }}
 
 jobs:
   build:
@@ -23,20 +21,20 @@ jobs:
       - name: Checkout ${{ github.repository }} source
         uses: actions/checkout@v7
         with:
-          path: ${{ inputs.project_name }}
+          path: ${{ env.PROJECT_NAME }}
           fetch-depth: 1
 
       - name: Resolve image name and commit
         id: source
         run: |
           echo "image_name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-          echo "sha=$(git -C ${{ inputs.project_name }} rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git -C ${{ env.PROJECT_NAME }} rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Upload ${{ inputs.project_name }} workspace
+      - name: Upload ${{ env.PROJECT_NAME }} workspace
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.project_name }}-workspace
-          path: ${{ inputs.project_name }}
+          name: ${{ env.PROJECT_NAME }}-workspace
+          path: ${{ env.PROJECT_NAME }}
 
   create-image:
     name: Build image
@@ -45,11 +43,11 @@ jobs:
     env:
       IMAGE_NAME: ${{ needs.build.outputs.image_name }}
     steps:
-      - name: Download ${{ inputs.project_name }} workspace
+      - name: Download ${{ env.PROJECT_NAME }} workspace
         uses: actions/download-artifact@v8
         with:
-          name: ${{ inputs.project_name }}-workspace
-          path: ${{ inputs.project_name }}
+          name: ${{ env.PROJECT_NAME }}-workspace
+          path: ${{ env.PROJECT_NAME }}
 
       - name: Build image (load into local daemon)
         uses: docker/build-push-action@v7
@@ -59,7 +57,7 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:${{ needs.build.outputs.source_sha }}
             ${{ env.IMAGE_NAME }}:latest
-          context: ./${{ inputs.project_name }}
+          context: ./${{ env.PROJECT_NAME }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ needs.build.outputs.source_sha }}
@@ -67,10 +65,10 @@ jobs:
       - name: Export image
         run: docker save ${{ env.IMAGE_NAME }}:${{ needs.build.outputs.source_sha }} ${{ env.IMAGE_NAME }}:latest -o ${{ runner.temp }}/image.tar
 
-      - name: Upload ${{ inputs.project_name }} image
+      - name: Upload ${{ env.PROJECT_NAME }} image
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.project_name }}-image
+          name: ${{ env.PROJECT_NAME }}-image
           path: ${{ runner.temp }}/image.tar
           retention-days: 1
 
@@ -83,10 +81,10 @@ jobs:
     env:
       IMAGE_NAME: ${{ needs.build.outputs.image_name }}
     steps:
-      - name: Download ${{ inputs.project_name }} image
+      - name: Download ${{ env.PROJECT_NAME }} image
         uses: actions/download-artifact@v8
         with:
-          name: ${{ inputs.project_name }}-image
+          name: ${{ env.PROJECT_NAME }}-image
           path: ${{ runner.temp }}
 
       - name: Load image
