@@ -8,8 +8,7 @@ permissions:
   packages: write
 
 env:
-  ORG_NAME: it-depends-it
-  IMAGE_NAME: ghcr.io/${{ env.ORG_NAME }}/fotoshow
+  IMAGE_NAME: ghcr.io/it-depends-it/fotoshow
 
 jobs:
   build:
