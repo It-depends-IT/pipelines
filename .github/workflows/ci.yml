@@ -22,7 +22,6 @@ jobs:
         with:
           repository: it-depends-IT/fotoshow
           path: fotoshow
-          token: ${{ secrets.CHECKOUT_PAT }}
           fetch-depth: 1
 
 
