@@ -28,6 +28,13 @@ runs:
         platforms: linux/amd64
         push: ${{ inputs.push-image }}
         tags: ${{ inputs.image-tags }}
+        # Links the GHCR package to the calling repo so its GITHUB_TOKEN keeps access after creation
+        labels: |
+          org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          org.opencontainers.image.revision=${{ github.sha }}
+        annotations: |
+          index:org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          index:org.opencontainers.image.revision=${{ github.sha }}
         sbom: true
         provenance: true
 
