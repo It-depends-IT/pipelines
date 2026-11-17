@@ -1,5 +1,5 @@
-name: Build multi-arch image
-description: Build (and optionally push) a multi-arch image
+name: Build image
+description: Build (and optionally push) a image
 
 inputs:
   context:
@@ -15,22 +15,22 @@ inputs:
     description: Whether or not the image is pushed to the registry ("true"/"false")
     required: false
     default: "false"
-  load-image:
-    description: Whether or not the image is loaded to the local filesystem ("true"/"false")
+  oci-archive:
+    description: Path to export the image to as an OCI archive
     required: false
-    default: "false"
+    default: ""
 
 runs:
   using: composite
   steps:
-    - name: Build multi-arch image
+    - name: Build image
       id: build
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
       with:
         context: ${{ inputs.context }}
         file: ${{ inputs.dockerfile }}
         push: ${{ inputs.push-image }}
-        load: ${{ inputs.load-image }}
+        outputs: ${{ inputs.oci-archive != '' && format('type=oci,dest={0}', inputs.oci-archive) || '' }}
         tags: ${{ inputs.image-tags }}
         # Links the GHCR package to the calling repo so its GITHUB_TOKEN keeps access after creation
         labels: |
