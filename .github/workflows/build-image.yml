@@ -1,0 +1,63 @@
+name: Build docker images
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: The project to build the image against
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+env:
+  PROJECT_NAME: ${{ github.event.repository.name }}
+  GHCR_IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  create-image:
+    runs-on: ubuntu-24.04
+    name: Create ${{ inputs.project }} Docker image
+    steps:
+      - name: Transform env
+        run: |
+          echo "GHCR_IMAGE=${GHCR_IMAGE,,}" >> ${GITHUB_ENV}
+          echo "IMAGE=${GHCR_IMAGE}-${{ inputs.project }}" >> ${GITHUB_ENV}
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image
+        id: push-image
+        uses: it-depends-it/pipelines/docker/build-image@a60767580f0b82a452c4a362236dfa309e72637a
+        with:
+          context: ./backend
+          dockerfile: ./backend/${{ inputs.project }}/Dockerfile
+          image-tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          push-image: false
+          
+      - name: Export image
+        run: |
+          docker save ${{ env.IMAGE }}:${{ github.sha }} ${{ env.IMAGE }}:latest -o ${{ runner.temp }}/image.tar
+          docker scout sbom --format spdx ${{ env.IMAGE }}:${{ github.sha }} -o ${{ runner.temp }}/sbom.spdx.json
+
+      - name: Upload Docker image artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.project }}-image
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 1
+
+      - name: Upload Docker SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.project }}-sbom
+          path: ${{ runner.temp }}/sbom.spdx.json
