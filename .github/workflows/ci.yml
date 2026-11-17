@@ -43,20 +43,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build multi-arch image
+      - name: Build image
         id: push-image
-        uses: it-depends-it/pipelines/docker/build-image@c33916ef4669e2e6e63f79d7baa92346989d6acd
+        uses: it-depends-it/pipelines/docker/build-image@c9a68ffa78c11eac7d04c324ae86a7ad112d54d2
         env:
           IMAGE: ${{ env.GHCR_IMAGE }}-${{ matrix.project }}
         with:
-          dockerfile: ./backend/${{ matrix.project }}/Dockerfile
+          context: backend/
+          dockerfile: ${{ matrix.project }}/Dockerfile
           image-tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
           push-image: true
 
       - name: Run cosign
-        uses: it-depends-it/pipelines/cosign@c33916ef4669e2e6e63f79d7baa92346989d6acd
+        uses: it-depends-it/pipelines/cosign@c9a68ffa78c11eac7d04c324ae86a7ad112d54d2
         with:
           image: ${{ env.GHCR_IMAGE }}
           digest: ${{ steps.push-image.outputs.digest }}
