@@ -15,6 +15,10 @@ inputs:
     description: Whether or not the image is pushed to the registry ("true"/"false")
     required: false
     default: "false"
+  load-image:
+    description: Whether or not the image is loaded to the local filesystem ("true"/"false")
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -26,6 +30,7 @@ runs:
         context: ${{ inputs.context }}
         file: ${{ inputs.dockerfile }}
         push: ${{ inputs.push-image }}
+        load: ${{ inputs.load-image }}
         tags: ${{ inputs.image-tags }}
         # Links the GHCR package to the calling repo so its GITHUB_TOKEN keeps access after creation
         labels: |
