@@ -13,6 +13,7 @@ env:
   GHCR_IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+
   create-image:
     runs-on: ubuntu-24.04
     name: Create ${{ matrix.project }} Docker image
@@ -25,6 +26,10 @@ jobs:
           - db-manager
           - docs
     steps:
+      - name: Transform env
+        run: |
+          echo "GHCR_IMAGE=${GHCR_IMAGE,,}" >> ${GITHUB_ENV}
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -36,13 +41,13 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ inputs.github-token }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build multi-arch image
         id: push-image
         uses: it-depends-it/pipelines/docker/build-image@c33916ef4669e2e6e63f79d7baa92346989d6acd
         env:
-          IMAGE=${{ env.GHCR_IMAGE }}-${{ matrix.project }}
+          IMAGE: ${{ env.GHCR_IMAGE }}-${{ matrix.project }}
         with:
           dockerfile: ./backend/${{ matrix.project }}/Dockerfile
           image-tags: |
