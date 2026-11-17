@@ -34,7 +34,7 @@ jobs:
 
       - name: Build image
         id: push-image
-        uses: it-depends-it/pipelines/docker/build-image@a60767580f0b82a452c4a362236dfa309e72637a
+        uses: it-depends-it/pipelines/docker/build-image@56b2cce78e28615e844041caa55d53ade3ee8b77
         with:
           context: ./backend
           dockerfile: ./backend/${{ inputs.project }}/Dockerfile
@@ -42,7 +42,8 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
           push-image: false
-          
+          load-image: true
+
       - name: Export image
         run: |
           docker save ${{ env.IMAGE }}:${{ github.sha }} ${{ env.IMAGE }}:latest -o ${{ runner.temp }}/image.tar
