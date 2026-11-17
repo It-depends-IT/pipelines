@@ -52,8 +52,6 @@ jobs:
 
       - name: Run cosign
         uses: it-depends-it/pipelines/cosign@a60767580f0b82a452c4a362236dfa309e72637a
-        env:
-          IMAGE: ${{ env.GHCR_IMAGE }}-${{ inputs.project }}
         with:
           image: ${{ env.IMAGE }}
           digest: ${{ steps.digest.outputs.digest }}
