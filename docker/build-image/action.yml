@@ -25,7 +25,7 @@ runs:
       with:
         context: ${{ inputs.context }}
         file: ${{ inputs.dockerfile }}
-        platforms: linux/amd64,linux/arm64
+        platforms: linux/amd64
         push: ${{ inputs.push-image }}
         tags: ${{ inputs.image-tags }}
         sbom: true
