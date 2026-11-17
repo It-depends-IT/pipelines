@@ -13,7 +13,6 @@ env:
   GHCR_IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
-
   create-image:
     runs-on: ubuntu-24.04
     name: Create ${{ matrix.project }} Docker image
@@ -25,6 +24,8 @@ jobs:
           - courses
           - db-manager
           - docs
+    env:
+      IMAGE: ${{ env.GHCR_IMAGE }}-${{ matrix.project }}
     steps:
       - name: Transform env
         run: |
@@ -46,11 +47,9 @@ jobs:
       - name: Build image
         id: push-image
         uses: it-depends-it/pipelines/docker/build-image@c9a68ffa78c11eac7d04c324ae86a7ad112d54d2
-        env:
-          IMAGE: ${{ env.GHCR_IMAGE }}-${{ matrix.project }}
         with:
           context: ./backend
-          dockerfile: ${{ matrix.project }}/Dockerfile
+          dockerfile: ./backend/${{ matrix.project }}/Dockerfile
           image-tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
@@ -59,5 +58,5 @@ jobs:
       - name: Run cosign
         uses: it-depends-it/pipelines/cosign@c9a68ffa78c11eac7d04c324ae86a7ad112d54d2
         with:
-          image: ${{ env.GHCR_IMAGE }}
+          image: ${{ env.IMAGE }}
           digest: ${{ steps.push-image.outputs.digest }}
