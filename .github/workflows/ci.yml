@@ -44,7 +44,7 @@ jobs:
 
       - name: Build image
         id: push-image
-        uses: it-depends-it/pipelines/docker/build-image@c9a68ffa78c11eac7d04c324ae86a7ad112d54d2
+        uses: it-depends-it/pipelines/docker/build-image@2c986323be97142f0d424ccbff286841b6fbb7ba
         env:
           IMAGE: ${{ env.GHCR_IMAGE }}-${{ matrix.project }}
         with:
@@ -56,7 +56,7 @@ jobs:
           push-image: true
 
       - name: Run cosign
-        uses: it-depends-it/pipelines/cosign@c9a68ffa78c11eac7d04c324ae86a7ad112d54d2
+        uses: it-depends-it/pipelines/cosign@2c986323be97142f0d424ccbff286841b6fbb7ba
         env:
           IMAGE: ${{ env.GHCR_IMAGE }}-${{ matrix.project }}
         with:
