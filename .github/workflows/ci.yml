@@ -49,7 +49,7 @@ jobs:
         env:
           IMAGE: ${{ env.GHCR_IMAGE }}-${{ matrix.project }}
         with:
-          context: backend/
+          context: ./backend
           dockerfile: ${{ matrix.project }}/Dockerfile
           image-tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
