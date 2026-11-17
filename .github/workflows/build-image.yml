@@ -24,8 +24,7 @@ jobs:
     steps:
       - name: Transform env
         run: |
-          echo "GHCR_IMAGE=${GHCR_IMAGE,,}" >> ${GITHUB_ENV}
-          echo "IMAGE=${GHCR_IMAGE}-${{ inputs.project }}" >> ${GITHUB_ENV}
+          echo "IMAGE=${GHCR_IMAGE,,}-${{ inputs.project }}" >> ${GITHUB_ENV}
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
