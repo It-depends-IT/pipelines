@@ -51,8 +51,8 @@ jobs:
         with:
           dockerfile: ./backend/${{ matrix.project }}/Dockerfile
           image-tags: |
-            ${{ env.IMAGE_NAME }}:${{ needs.build.outputs.source_sha }}
-            ${{ env.IMAGE_NAME }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
           push-image: true
 
       - name: Run cosign
