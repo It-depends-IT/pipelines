@@ -12,7 +12,6 @@ permissions:
   contents: read
   packages: write
   id-token: write
-  attestations: write
 
 env:
   PROJECT_NAME: ${{ github.event.repository.name }}
@@ -33,15 +32,6 @@ jobs:
           name: ${{ inputs.project }}-image
           path: ${{ runner.temp }}
 
-      - name: Download Docker SBOM artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ inputs.project }}-sbom
-          path: ${{ runner.temp }}
-
-      - name: Load image
-        run: docker load -i ${{ runner.temp }}/image.tar
-
       - name: Login to GitHub Container Registry
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
@@ -51,23 +41,14 @@ jobs:
 
       - name: Push image
         run: |
-          docker push ${{ env.IMAGE }}:${{ github.sha }}
-          docker push ${{ env.IMAGE }}:latest
+          skopeo copy --all oci-archive:${{ runner.temp }}/image.tar:${{ github.sha }} docker://${{ env.IMAGE }}:${{ github.sha }}
+          skopeo copy --all oci-archive:${{ runner.temp }}/image.tar:latest docker://${{ env.IMAGE }}:latest
 
       - name: Determine image digest
         id: digest
         run: |
           DIGEST=$(docker buildx imagetools inspect ${{ env.IMAGE }}:${{ github.sha }} --format '{{.Manifest.Digest}}')
           echo "digest=${DIGEST}" >> ${GITHUB_OUTPUT}
-
-      - name: Attach source SBOM attestation to image
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-name: ${{ env.IMAGE }}
-          subject-digest: ${{ steps.digest.outputs.digest }}
-          sbom-path: ${{ runner.temp }}/sbom.spdx.json
-          push-to-registry: true
-          create-storage-record: false
 
       - name: Run cosign
         uses: it-depends-it/pipelines/cosign@a60767580f0b82a452c4a362236dfa309e72637a
