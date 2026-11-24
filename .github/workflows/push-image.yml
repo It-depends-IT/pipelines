@@ -7,6 +7,10 @@ on:
         description: The project to push the image for
         required: true
         type: string
+      tags:
+        description: Whitespace-separated list of tags to push the image under
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -40,14 +44,24 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push image
+        id: push
+        env:
+          ARCHIVE: ${{ runner.temp }}/image.tar
+          TAGS: ${{ inputs.tags }}
         run: |
-          skopeo copy --all oci-archive:${{ runner.temp }}/image.tar:${{ github.sha }} docker://${{ env.IMAGE }}:${{ github.sha }}
-          skopeo copy --all oci-archive:${{ runner.temp }}/image.tar:latest docker://${{ env.IMAGE }}:latest
+          read -ra tags <<< "${TAGS}"
+          for tag in "${tags[@]}"; do
+            echo "Pushing ${IMAGE}:${tag}"
+            skopeo copy --all "oci-archive:${ARCHIVE}:${GITHUB_SHA}" "docker://${IMAGE}:${tag}"
+          done
+          echo "ref=${IMAGE}:${tags[0]}" >> "${GITHUB_OUTPUT}"
 
       - name: Determine image digest
         id: digest
+        env:
+          REF: ${{ steps.push.outputs.ref }}
         run: |
-          DIGEST=$(docker buildx imagetools inspect ${{ env.IMAGE }}:${{ github.sha }} --format '{{.Manifest.Digest}}')
+          DIGEST=$(docker buildx imagetools inspect "${REF}" --format '{{.Manifest.Digest}}')
           echo "digest=${DIGEST}" >> ${GITHUB_OUTPUT}
 
       - name: Run cosign
