@@ -25,13 +25,9 @@ jobs:
           case "${REF_TYPE}:${REF_NAME}" in
             tag:release-*)
               VERSION="${REF_NAME#release-}"
-              if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-                echo "::error::Tag '${REF_NAME}' is not a valid release tag, expected release-x.x.x"
-                exit 1
-              fi
               TAGS="${VERSION} latest"
               ;;
-            branch:main) TAGS="main" ;;
+            branch:main) TAGS="pre-release" ;;
             branch:develop) TAGS="develop" ;;
             *)
               echo "::error::No image tags defined for ${REF_TYPE} '${REF_NAME}'"
