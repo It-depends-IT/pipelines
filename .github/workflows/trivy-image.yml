@@ -7,16 +7,6 @@ on:
         description: The project whose image artifact (built by build-image.yml) is scanned
         required: true
         type: string
-      severity:
-        description: Comma-separated list of severities to report and fail on
-        required: false
-        type: string
-        default: "HIGH,CRITICAL"
-      trivyignores:
-        description: Comma-separated list of .trivyignore files (or a single .trivyignore.yaml) relative to the repository root
-        required: false
-        type: string
-        default: ""
 
 permissions:
   contents: read
@@ -24,7 +14,7 @@ permissions:
 jobs:
   trivy-image:
     name: Trivy scan ${{ inputs.project }} image
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout code
         if: ${{ inputs.trivyignores != '' }}
@@ -50,10 +40,9 @@ jobs:
         with:
           scan-type: image
           input: ${{ runner.temp }}/scan-image.tar
-          severity: ${{ inputs.severity }}
+          severity: LOW,MEDIUM,HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
-          trivyignores: ${{ inputs.trivyignores }}
           cache-dir: ${{ runner.temp }}/trivy-cache
           output: ${{ runner.temp }}/trivy-report.txt
 

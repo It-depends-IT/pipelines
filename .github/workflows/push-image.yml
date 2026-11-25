@@ -23,7 +23,7 @@ env:
 
 jobs:
   push-image:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     name: Push ${{ inputs.project }} Docker image
     steps:
       - name: Transform env

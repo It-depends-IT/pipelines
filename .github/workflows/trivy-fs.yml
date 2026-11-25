@@ -2,17 +2,6 @@ name: Trivy filesystem scan
 
 on:
   workflow_call:
-    inputs:
-      severity:
-        description: Comma-separated list of severities to report and fail on
-        required: false
-        type: string
-        default: "HIGH,CRITICAL"
-      trivyignores:
-        description: Comma-separated list of .trivyignore files (or a single .trivyignore.yaml) relative to the repository root
-        required: false
-        type: string
-        default: ""
 
 permissions:
   contents: read
@@ -20,7 +9,7 @@ permissions:
 jobs:
   trivy-fs:
     name: Trivy filesystem scan
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,12 +20,11 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
-          scan-ref: '.'
-          scanners: 'vuln,secret,misconfig'
-          severity: ${{ inputs.severity }}
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: LOW,MEDIUM,HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
-          trivyignores: ${{ inputs.trivyignores }}
           cache-dir: ${{ runner.temp }}/trivy-cache
           output: ${{ runner.temp }}/trivy-report.txt
 
