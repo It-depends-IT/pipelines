@@ -1,0 +1,65 @@
+name: Trivy filesystem scan
+
+on:
+  workflow_call:
+    inputs:
+      scan-ref:
+        description: Path inside the repository to scan
+        required: false
+        type: string
+        default: "."
+      scanners:
+        description: Comma-separated list of Trivy scanners (vuln, secret, misconfig, license)
+        required: false
+        type: string
+        default: "vuln,secret,misconfig"
+      severity:
+        description: Comma-separated list of severities to report and fail on
+        required: false
+        type: string
+        default: "HIGH,CRITICAL"
+      trivyignores:
+        description: Comma-separated list of .trivyignore files (or a single .trivyignore.yaml) relative to the repository root
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  trivy-fs:
+    name: Trivy filesystem scan
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ inputs.scan-ref }}
+          scanners: ${{ inputs.scanners }}
+          severity: ${{ inputs.severity }}
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: ${{ inputs.trivyignores }}
+          cache-dir: ${{ runner.temp }}/trivy-cache
+          output: ${{ runner.temp }}/trivy-report.txt
+
+      - name: Publish report
+        if: ${{ !cancelled() }}
+        env:
+          REPORT: ${{ runner.temp }}/trivy-report.txt
+        run: |
+          [ -f "${REPORT}" ] || exit 0
+          cat "${REPORT}"
+          {
+            echo "## Trivy filesystem scan"
+            echo '```'
+            cat "${REPORT}"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
