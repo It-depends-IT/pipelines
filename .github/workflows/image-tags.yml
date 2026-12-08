@@ -27,8 +27,7 @@ jobs:
               VERSION="${REF_NAME#release-}"
               TAGS="${VERSION} latest"
               ;;
-            branch:main) TAGS="pre-release" ;;
-            branch:develop) TAGS="develop" ;;
+            branch:main) TAGS="develop" ;;
             *)
               echo "::error::No image tags defined for ${REF_TYPE} '${REF_NAME}'"
               exit 1
